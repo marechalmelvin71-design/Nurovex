@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nurovex - Ultimate AI Neural Assistant & Generator</title>
+    <!-- Biblioteca de Markdown para formatar códigos e textos -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --bg-surface: #0a0a0a;
+            --bg-glass: rgba(12, 12, 12, 0.85);
+            --header-glass: rgba(10, 10, 10, 0.6);
+            --border-primary: rgba(255, 255, 255, 0.1);
+            --border-secondary: rgba(255, 255, 255, 0.2);
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --user-bubble: rgba(255, 255, 255, 0.12);
+            --ai-bubble: rgba(18, 18, 18, 0.9);
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+        }
+
+        /* ===== FUNDO ANIMADO: campo de pontos em onda (preto e branco) ===== */
+        .waves {
+            position: fixed;
+            top: 0;
+            left: 0;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: -1;
+            background: #000000;
+        }
+
+        .waves-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar-toggle-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-primary);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .sidebar-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--border-secondary);
+            transform: scale(1.05);
+        }
+
+        .sidebar-toggle-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .upgrade-btn-n {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-secondary);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .upgrade-btn-n:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-1px);
+        }
+        .upgrade-icon-n {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            background: #ffffff;
+            color: #000000;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 11px;
+        }
+
+        #auth-overlay, #pix-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .auth-card {
+            background: rgba(15, 15, 15, 0.95);
+            border: 1px solid var(--border-secondary);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .auth-logo-svg { width: 48px; height: 48px; margin: 0 auto; display: block; }
+        .auth-title { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+        .auth-subtitle { font-size: 13px; color: var(--text-muted); margin-top: -12px; }
+
+        .auth-buttons-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .auth-provider-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-primary);
+            color: var(--text-main);
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .auth-provider-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--border-secondary);
+            transform: translateY(-2px);
+        }
+
+        .guest-login-btn {
+            background: transparent;
+            border: 1px dashed var(--border-secondary);
+            color: var(--text-muted);
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .guest-login-btn:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+        }
+
+        .auth-form-container {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            text-align: left;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .auth-form-container label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .auth-form-container input {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-secondary);
+            padding: 14px 16px;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .auth-form-container input:focus {
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0,0,0,0.2);
+            border-top-color: #000;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        aside {
+            width: 320px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-primary);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            z-index: 100;
+            flex-shrink: 0;
+            transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.sidebar-collapsed aside {
+            margin-left: -320px;
+        }
+
+        .brand-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .brand-icon-svg { width: 32px; height: 32px; flex-shrink: 0; }
+        .brand-title { font-size: 18px; font-weight: 700; color: var(--text-main); }
+
+        .new-chat-button {
+            background: var(--text-main);
+            color: var(--bg-color);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+        .new-chat-button:hover { transform: translateY(-2px); }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .chat-history-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .chat-history-item {
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-history-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-main); }
+        .chat-history-item.active { background: rgba(255, 255, 255, 0.08); color: var(--text-main); border-color: var(--border-primary); }
+
+        .user-profile-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-primary);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .user-profile-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .logout-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; }
+        .logout-btn:hover { color: #ff5c5c; }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100vh;
+            z-index: 10;
+            position: relative;
+            min-width: 0;
+        }
+
+        header {
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--header-glass);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-primary);
+        }
+
+        .header-left-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title-container h1 { font-size: 15px; font-weight: 500; color: var(--text-muted); }
+
+        .header-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-primary);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .action-button:hover { background: rgba(255, 255, 255, 0.12); }
+
+        .chat-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 950px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .message-bubble-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+            animation: messageAppear 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .message-bubble-wrapper.user { align-self: flex-end; }
+        .message-bubble-wrapper.assistant { align-self: flex-start; }
+
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-content-box {
+            padding: 16px 20px;
+            border-radius: 16px;
+            line-height: 1.6;
+            font-size: 14px;
+            word-break: break-word;
+        }
+
+        .message-bubble-wrapper.user .message-content-box {
+            background: var(--user-bubble);
+            border: 1px solid var(--border-secondary);
+            border-top-right-radius: 4px;
+        }
+
+        .message-bubble-wrapper.assistant .message-content-box {
+            background: var(--ai-bubble);
+            border: 1px solid var(--border-primary);
+            border-top-left-radius: 4px;
+        }
+
+        .message-content-box pre {
+            background: #0d0d0d;
+            border: 1px solid var(--border-secondary);
+            padding: 14px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .message-content-box code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+        }
+
+        .chat-image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 1px solid var(--border-secondary);
+            display: block;
+        }
+
+        #imageUploadPreviewContainer {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+        #imageUploadPreviewContainer img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .message-utilities {
+            display: flex;
+            gap: 14px;
+            margin-top: 8px;
+            opacity: 0.6;
+        }
+        .message-bubble-wrapper:hover .message-utilities { opacity: 1; }
+        .utility-btn { background: transparent; border: none; color: var(--text-muted); font-size: 12px; cursor: pointer; }
+        .utility-btn:hover { color: var(--text-main); }
+
+        .input-wrapper-section {
+            padding: 24px;
+            max-width: 950px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .input-dock {
+            display: flex;
+            flex-direction: column;
+            background: rgba(15, 15, 15, 0.95);
+            border: 1px solid var(--border-secondary);
+            border-radius: 20px;
+            padding: 14px 18px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .input-row { display: flex; align-items: flex-end; gap: 12px; }
+
+        .input-row textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            resize: none;
+            max-height: 180px;
+            min-height: 24px;
+            padding: 4px;
+        }
+
+        .attach-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+        .attach-btn:hover { color: var(--text-main); }
+
+        .submit-trigger-btn {
+            background: var(--text-main);
+            color: var(--bg-color);
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .submit-trigger-btn:hover { transform: scale(1.05); }
+        .submit-trigger-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        .dock-footer-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .neural-loader { display: inline-flex; align-items: center; gap: 4px; }
+        .neural-loader span {
+            height: 6px; width: 6px; background-color: var(--text-muted); border-radius: 50%; display: inline-block; animation: pulseWave 1.4s infinite ease-in-out both;
+        }
+        .neural-loader span:nth-child(2) { animation-delay: -0.2s; }
+        .neural-loader span:nth-child(3) { animation-delay: -0.4s; }
+
+        @keyframes pulseWave {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        .system-status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #ffffff; }
+        .system-status-dot { width: 6px; height: 6px; background-color: #ffffff; border-radius: 50%; }
+    </style>
+</head>
+<body class="sidebar-collapsed">
+
+    <svg style="display: none;">
+        <defs>
+            <g id="n-logo-icon">
+                <rect width="120" height="120" rx="28" fill="#000000" stroke="rgba(255,255,255,0.15)" stroke-width="4" />
+                <path d="M35 25H48L72 75V25H85V95H72L48 45V95H35V25Z" fill="#ffffff" />
+            </g>
+        </defs>
+    </svg>
+
+    <!-- Modal de Autenticação -->
+    <div id="auth-overlay">
+        <div class="auth-card">
+            <svg class="auth-logo-svg" viewBox="0 0 120 120">
+                <rect width="120" height="120" rx="28" fill="#000000" />
+                <path d="M35 25H48L72 75V25H85V95H72L48 45V95H35V25Z" fill="#ffffff" />
+            </svg>
+            <div class="auth-title">Nurovex AI</div>
+            <div class="auth-subtitle" id="authSubtitle">Entre ou crie sua conta para continuar</div>
+
+            <div class="auth-buttons-group" id="authOptionsGroup">
+                <button class="auth-provider-btn" onclick="openLoginForm()">
+                    ✉️ Entrar com E-mail e Senha
+                </button>
+                <button class="auth-provider-btn" onclick="openRegisterForm()" style="background: rgba(255,255,255,0.08);">
+                    ✨ Criar Conta com E-mail e Senha
+                </button>
+                <button class="guest-login-btn" onclick="loginAsGuest()">
+                    Continuar como Convidado
+                </button>
+            </div>
+
+            <div class="auth-form-container" id="loginFormContainer">
+                <div style="font-size: 15px; font-weight: 600;">Entrar na Conta</div>
+                <label for="loginEmailInput">E-mail</label>
+                <input type="email" id="loginEmailInput" placeholder="seuemail@exemplo.com">
+
+                <label for="loginPasswordInput">Senha</label>
+                <input type="password" id="loginPasswordInput" placeholder="Sua senha">
+
+                <button class="auth-provider-btn" id="loginSubmitBtn" style="background: var(--text-main); color: var(--bg-color); margin-top: 4px;" onclick="submitLogin()">Entrar</button>
+                <button class="auth-provider-btn" style="background: transparent; border: none;" onclick="backToAuthOptions()">Voltar</button>
+            </div>
+
+            <div class="auth-form-container" id="registerFormContainer">
+                <div style="font-size: 15px; font-weight: 600;">Criar Nova Conta</div>
+                <label for="registerEmailInput">E-mail</label>
+                <input type="email" id="registerEmailInput" placeholder="seuemail@exemplo.com">
+
+                <label for="registerPasswordInput">Senha</label>
+                <input type="password" id="registerPasswordInput" placeholder="Crie uma senha forte">
+
+                <button class="auth-provider-btn" id="registerSubmitBtn" style="background: var(--text-main); color: var(--bg-color); margin-top: 4px;" onclick="submitRegister()">Cadastrar e Entrar</button>
+                <button class="auth-provider-btn" style="background: transparent; border: none;" onclick="backToAuthOptions()">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Pix / Upgrade -->
+    <div id="pix-overlay">
+        <div class="auth-card">
+            <div style="font-size: 24px;">💎</div>
+            <div class="auth-title">Faça o Upgrade Nurovex Pro</div>
+            <div class="auth-subtitle">Realize o pagamento via Pix para liberar recursos avançados.</div>
+
+            <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-primary); padding: 16px; border-radius: 12px; text-align: left;">
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Chave Pix (Telefone):</div>
+                <div id="pixKeyText" style="font-size: 16px; font-weight: 600; color: #ffffff; user-select: all;">11986208477</div>
+            </div>
+
+            <button class="auth-provider-btn" style="background: var(--text-main); color: var(--bg-color); border: none; font-weight: 600;" onclick="copyPixKey()">
+                📋 Copiar Chave Pix
+            </button>
+            <button class="auth-provider-btn" style="background: transparent; border: none;" onclick="closePixModal()">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Fundo animado -->
+    <div class="waves">
+        <canvas id="waves-canvas" class="waves-canvas"></canvas>
+    </div>
+
+    <!-- Sidebar na esquerda -->
+    <aside id="sidebarNav">
+        <div class="brand-wrapper">
+            <svg class="brand-icon-svg" viewBox="0 0 120 120">
+                <rect width="120" height="120" rx="28" fill="#000000" />
+                <path d="M35 25H48L72 75V25H85V95H72L48 45V95H35V25Z" fill="#ffffff" />
+            </svg>
+            <span class="brand-title">Nurovex AI</span>
+        </div>
+
+        <button class="new-chat-button" onclick="createNewNeuralSession()">
+            <span>+</span> Nova Conversa
+        </button>
+        <div class="sidebar-section-title">Histórico</div>
+        <div class="chat-history-container" id="chatHistoryList"></div>
+
+        <div class="user-profile-footer">
+            <div class="user-profile-info" id="userProfileDisplay">
+                <span>👤</span> <span id="currentUserName">Convidado</span>
+            </div>
+            <button class="logout-btn" onclick="executeLogout()" title="Sair da Conta">Sair</button>
+        </div>
+    </aside>
+
+    <!-- Painel Principal -->
+    <main>
+        <header>
+            <div class="header-left-actions">
+                <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Ocultar / Mostrar Menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="4" y1="9" x2="20" y2="9"></line>
+                        <line x1="4" y1="15" x2="14" y2="15"></line>
+                    </svg>
+                </button>
+                <div class="header-title-container">
+                    <h1 id="activeSessionHeader">Nova Conversa</h1>
+                </div>
+            </div>
+            <div class="header-right-actions">
+                <button class="upgrade-btn-n" onclick="openPixModal()">
+                    <span class="upgrade-icon-n">N</span> Fazer upgrade
+                </button>
+                <button class="action-button" onclick="purgeCurrentSessionLogs()">🗑️ Limpar</button>
+            </div>
+        </header>
+
+        <div class="chat-scroll-area" id="chatContainer">
+            <div class="message-bubble-wrapper assistant">
+                <div class="message-content-box">
+                    Oi! 🤝 Como posso te ajudar hoje?
+                </div>
+                <div class="message-utilities">
+                    <button class="utility-btn" onclick="executeSpeechSynthesis(this)">🔊 Ouvir</button>
+                    <button class="utility-btn" onclick="executeClipboardCopy(this)">📋 Copiar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="input-wrapper-section">
+            <div class="input-dock">
+                <!-- Preview de imagem anexada -->
+                <div id="imageUploadPreviewContainer">
+                    <img id="uploadPreviewImg" src="" alt="Preview">
+                    <span id="uploadPreviewName" style="font-size: 12px; color: var(--text-muted);"></span>
+                    <button onclick="clearAttachedImage()" style="background:transparent; border:none; color: #ff5c5c; cursor:pointer; font-size:14px; margin-left:auto;">✕</button>
+                </div>
+
+                <div class="input-row">
+                    <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="handleImageSelection(event)">
+                    <button class="attach-btn" onclick="document.getElementById('chatImageInput').click()" title="Anexar Imagem">
+                        📎
+                    </button>
+                    <textarea id="userInput" placeholder="Mensagem para o Nurovex..." rows="1" oninput="autoExpandTextarea(this)" onkeydown="interceptKeyActions(event)"></textarea>
+                    <button class="submit-trigger-btn" id="sendBtn" onclick="dispatchUserMessage()" title="Enviar Comando">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
+                <div class="dock-footer-info">
+                    <div class="system-status-badge">
+                        <span class="system-status-dot"></span>
+                        <span>Pronto para ajudar</span>
+                    </div>
+                    <span>Pressione Enter para enviar</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script Integrado -->
+    <script>
+        const SYSTEM_PROMPT = `Você é o Nurovex AI, um assistente virtual inteligente, prestativo e amigável. Responda diretamente ao usuário em português de forma clara e natural, exatamente como o ChatGPT.`;
+
+        let pendingQueryText = "";
+        let pendingImagePayload = null;
+        let isUserGuest = false;
+        let currentUserEmail = localStorage.getItem('nurovex_logged_user') || null;
+        let neuralSessions = [];
+        let currentActiveId = Date.now();
+        let attachedImageBase64 = null;
+
+        window.toggleSidebar = function() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        /* ===================== FUNDO: campo de pontos em onda (P&B) ===================== */
+        const canvas = document.getElementById('waves-canvas');
+        const ctx = canvas.getContext('2d');
+        let dotsGrid = [];
+
+        function buildDotsGrid() {
+            dotsGrid = [];
+            const spacing = 34;
+            const cols = Math.ceil(canvas.width / spacing) + 2;
+            const rows = Math.ceil(canvas.height / spacing) + 2;
+            for (let i = 0; i < cols; i++) {
+                for (let j = 0; j < rows; j++) {
+                    dotsGrid.push({
+                        baseX: i * spacing,
+                        baseY: j * spacing
+                    });
+                }
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            buildDotsGrid();
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let waveStep = 0;
+        function renderWaves() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < dotsGrid.length; i++) {
+                const dot = dotsGrid[i];
+                const offset = Math.sin((dot.baseX * 0.01) + waveStep) * 6
+                             + Math.cos((dot.baseY * 0.01) + waveStep) * 6;
+                const y = dot.baseY + offset;
+                const pulse = (Math.sin(waveStep * 2 + dot.baseX * 0.02 + dot.baseY * 0.02) + 1) / 2;
+                const alpha = 0.05 + pulse * 0.12;
+                const radius = 1 + pulse * 1.2;
+
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.arc(dot.baseX, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            waveStep += 0.012;
+            requestAnimationFrame(renderWaves);
+        }
+        renderWaves();
+        /* =================================================================================== */
+
+        document.addEventListener("DOMContentLoaded", () => {
+            neuralSessions = [{ sessionId: currentActiveId, sessionTitle: 'Nova Conversa', sessionMessages: [] }];
+            if (currentUserEmail) {
+                document.getElementById('currentUserName').innerText = currentUserEmail;
+            }
+            synchronizeSidebarList();
+            renderActiveSessionMessages();
+        });
+
+        window.handleImageSelection = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                attachedImageBase64 = e.target.result;
+                document.getElementById('uploadPreviewImg').src = attachedImageBase64;
+                document.getElementById('uploadPreviewName').innerText = file.name;
+                document.getElementById('imageUploadPreviewContainer').style.display = 'flex';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        window.clearAttachedImage = function() {
+            attachedImageBase64 = null;
+            document.getElementById('chatImageInput').value = '';
+            document.getElementById('imageUploadPreviewContainer').style.display = 'none';
+        }
+
+        window.openLoginForm = function() {
+            document.getElementById('authOptionsGroup').style.display = 'none';
+            document.getElementById('loginFormContainer').style.display = 'flex';
+            document.getElementById('authSubtitle').innerText = "Informe suas credenciais para entrar";
+        }
+
+        window.openRegisterForm = function() {
+            document.getElementById('authOptionsGroup').style.display = 'none';
+            document.getElementById('registerFormContainer').style.display = 'flex';
+            document.getElementById('authSubtitle').innerText = "Preencha os dados para criar sua nova conta";
+        }
+
+        window.backToAuthOptions = function() {
+            document.getElementById('loginFormContainer').style.display = 'none';
+            document.getElementById('registerFormContainer').style.display = 'none';
+            document.getElementById('authOptionsGroup').style.display = 'flex';
+            document.getElementById('authSubtitle').innerText = "Entre ou crie sua conta para continuar";
+        }
+
+        window.loginAsGuest = function() {
+            isUserGuest = true;
+            document.getElementById('currentUserName').innerText = "Convidado";
+            closeAuthOverlay();
+            if (pendingQueryText || pendingImagePayload) {
+                const text = pendingQueryText;
+                const img = pendingImagePayload;
+                pendingQueryText = "";
+                pendingImagePayload = null;
+                executeMessageFlow(text, img);
+            }
+        }
+
+        window.submitLogin = function() {
+            const email = document.getElementById('loginEmailInput').value.trim();
+            const password = document.getElementById('loginPasswordInput').value.trim();
+            const btn = document.getElementById('loginSubmitBtn');
+
+            if (!email || !password) {
+                alert("Preencha o e-mail e a senha.");
+                return;
+            }
+
+            let usersDB = JSON.parse(localStorage.getItem('nurovex_users_db') || "{}");
+
+            if (usersDB[email]) {
+                if (usersDB[email] === password) {
+                    btn.disabled = true;
+                    btn.innerHTML = `<span class="btn-spinner"></span> Entrando...`;
+
+                    setTimeout(() => {
+                        currentUserEmail = email;
+                        localStorage.setItem('nurovex_logged_user', email);
+                        btn.disabled = false;
+                        btn.innerHTML = `Entrar`;
+                        onSuccessfulLogin(email);
+                    }, 700);
+                } else {
+                    alert("Senha incorreta.");
+                }
+            } else {
+                alert("E-mail não encontrado.");
+            }
+        }
+
+        window.submitRegister = function() {
+            const email = document.getElementById('registerEmailInput').value.trim();
+            const password = document.getElementById('registerPasswordInput').value.trim();
+            const btn = document.getElementById('registerSubmitBtn');
+
+            if (!email || !password) {
+                alert("Preencha o e-mail e a senha.");
+                return;
+            }
+
+            let usersDB = JSON.parse(localStorage.getItem('nurovex_users_db') || "{}");
+
+            if (usersDB[email]) {
+                alert("Este e-mail já está cadastrado.");
+            } else {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="btn-spinner"></span> Criando conta...`;
+
+                setTimeout(() => {
+                    usersDB[email] = password;
+                    localStorage.setItem('nurovex_users_db', JSON.stringify(usersDB));
+
+                    currentUserEmail = email;
+                    localStorage.setItem('nurovex_logged_user', email);
+                    btn.disabled = false;
+                    btn.innerHTML = `Cadastrar e Entrar`;
+                    onSuccessfulLogin(email);
+                }, 1000);
+            }
+        }
+
+        function onSuccessfulLogin(identifier) {
+            document.getElementById('currentUserName').innerText = identifier;
+            closeAuthOverlay();
+            if (pendingQueryText || pendingImagePayload) {
+                const text = pendingQueryText;
+                const img = pendingImagePayload;
+                pendingQueryText = "";
+                pendingImagePayload = null;
+                executeMessageFlow(text, img);
+            }
+        }
+
+        function closeAuthOverlay() {
+            const overlay = document.getElementById('auth-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 500);
+        }
+
+        window.openPixModal = function() {
+            const overlay = document.getElementById('pix-overlay');
+            overlay.style.display = 'flex';
+            overlay.style.opacity = '1';
+        }
+
+        window.closePixModal = function() {
+            const overlay = document.getElementById('pix-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 500);
+        }
+
+        window.copyPixKey = function() {
+            const pixText = document.getElementById('pixKeyText').innerText;
+            navigator.clipboard.writeText(pixText).then(() => {
+                alert("Chave Pix copiada com sucesso: " + pixText);
+            });
+        }
+
+        window.executeLogout = function() {
+            localStorage.removeItem('nurovex_logged_user');
+            location.reload();
+        }
+
+        window.dispatchUserMessage = function() {
+            const textareaNode = document.getElementById('userInput');
+            const queryText = textareaNode.value.trim();
+            if (!queryText && !attachedImageBase64) return;
+
+            if (!currentUserEmail && !isUserGuest) {
+                pendingQueryText = queryText;
+                pendingImagePayload = attachedImageBase64;
+                textareaNode.value = '';
+                textareaNode.style.height = 'auto';
+                clearAttachedImage();
+
+                const overlay = document.getElementById('auth-overlay');
+                overlay.style.display = 'flex';
+                overlay.style.opacity = '1';
+                return;
+            }
+
+            const imgToSend = attachedImageBase64;
+            textareaNode.value = '';
+            textareaNode.style.height = 'auto';
+            clearAttachedImage();
+
+            executeMessageFlow(queryText, imgToSend);
+        }
+
+        window.createNewNeuralSession = function() {
+            const uniqueId = Date.now();
+            neuralSessions.unshift({ sessionId: uniqueId, sessionTitle: 'Nova Conversa', sessionMessages: [] });
+            currentActiveId = uniqueId;
+            synchronizeSidebarList();
+            renderActiveSessionMessages();
+        }
+
+        window.synchronizeSidebarList = function() {
+            const containerNode = document.getElementById('chatHistoryList');
+            containerNode.innerHTML = '';
+            neuralSessions.forEach(session => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `chat-history-item ${session.sessionId === currentActiveId ? 'active' : ''}`;
+                itemDiv.innerText = session.sessionTitle;
+                itemDiv.onclick = () => {
+                    currentActiveId = session.sessionId;
+                    synchronizeSidebarList();
+                    renderActiveSessionMessages();
+                    document.getElementById('activeSessionHeader').innerText = session.sessionTitle;
+                };
+                containerNode.appendChild(itemDiv);
+            });
+        }
+
+        window.renderActiveSessionMessages = function() {
+            const container = document.getElementById('chatContainer');
+            container.innerHTML = '';
+
+            const currentSession = neuralSessions.find(s => s.sessionId === currentActiveId);
+            if (!currentSession || currentSession.sessionMessages.length === 0) {
+                container.innerHTML = `
+                    <div class="message-bubble-wrapper assistant">
+                        <div class="message-content-box">
+                            Oi! 🤝 Como posso te ajudar hoje?
+                        </div>
+                        <div class="message-utilities">
+                            <button class="utility-btn" onclick="executeSpeechSynthesis(this)">🔊 Ouvir</button>
+                            <button class="utility-btn" onclick="executeClipboardCopy(this)">📋 Copiar</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            currentSession.sessionMessages.forEach(msg => {
+                appendMessageToDOM(msg.role, msg.content, msg.image, false);
+            });
+        }
+
+        window.purgeCurrentSessionLogs = function() {
+            const currentSession = neuralSessions.find(s => s.sessionId === currentActiveId);
+            if (currentSession) {
+                currentSession.sessionMessages = [];
+                currentSession.sessionTitle = 'Nova Conversa';
+                synchronizeSidebarList();
+                renderActiveSessionMessages();
+            }
+        }
+
+        window.autoExpandTextarea = function(el) {
+            el.style.height = 'auto';
+            el.style.height = (el.scrollHeight) + 'px';
+        }
+
+        window.interceptKeyActions = function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                dispatchUserMessage();
+            }
+        }
+
+        function appendMessageToDOM(role, text, image = null, saveToState = true) {
+            const container = document.getElementById('chatContainer');
+
+            const wrapper = document.createElement('div');
+            wrapper.className = `message-bubble-wrapper ${role === 'user' ? 'user' : 'assistant'}`;
+
+            const box = document.createElement('div');
+            box.className = 'message-content-box';
+
+            if (role === 'assistant') {
+                box.innerHTML = marked.parse(text);
+            } else {
+                let htmlContent = text ? `<div>${text}</div>` : '';
+                if (image) {
+                    htmlContent += `<img src="${image}" class="chat-image-preview" alt="Imagem Enviada">`;
+                }
+                box.innerHTML = htmlContent;
+            }
+
+            wrapper.appendChild(box);
+
+            const utilities = document.createElement('div');
+            utilities.className = 'message-utilities';
+            utilities.innerHTML = `
+                <button class="utility-btn" onclick="executeSpeechSynthesis(this)">🔊 Ouvir</button>
+                <button class="utility-btn" onclick="executeClipboardCopy(this)">📋 Copiar</button>
+            `;
+            wrapper.appendChild(utilities);
+
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+
+            if (saveToState) {
+                const currentSession = neuralSessions.find(s => s.sessionId === currentActiveId);
+                if (currentSession) {
+                    currentSession.sessionMessages.push({ role, content: text, image });
+                    if (currentSession.sessionTitle === 'Nova Conversa') {
+                        const titleSource = text || "Envio de Imagem";
+                        currentSession.sessionTitle = titleSource.length > 28 ? titleSource.substring(0, 28) + '...' : titleSource;
+                        document.getElementById('activeSessionHeader').innerText = currentSession.sessionTitle;
+                        synchronizeSidebarList();
+                    }
+                }
+            }
+        }
+
+        async function executeMessageFlow(queryText, imagePayload = null) {
+            if (imagePayload) {
+                alert("O modelo atual aceita apenas texto. A imagem foi ignorada para evitar erros.");
+                imagePayload = null; 
+                clearAttachedImage();
+            }
+
+            appendMessageToDOM('user', queryText, imagePayload);
+
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+
+            const container = document.getElementById('chatContainer');
+            const loadingWrapper = document.createElement('div');
+            loadingWrapper.className = 'message-bubble-wrapper assistant';
+            loadingWrapper.id = 'tempNeuralLoader';
+            loadingWrapper.innerHTML = `
+                <div class="message-content-box">
+                    <div class="neural-loader">
+                        <span></span><span></span><span></span>
+                        <span style="margin-left: 6px; font-size: 13px; color: var(--text-muted);">Pensando...</span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(loadingWrapper);
+            container.scrollTop = container.scrollHeight;
+
+            const currentSession = neuralSessions.find(s => s.sessionId === currentActiveId);
+            let apiMessages = [{ role: "system", content: SYSTEM_PROMPT }];
+
+            if (currentSession) {
+                const historyWithoutLast = currentSession.sessionMessages.slice(0, -1).slice(-8);
+                historyWithoutLast.forEach(m => {
+                    if (m.role !== 'system') {
+                        apiMessages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content });
+                    }
+                });
+            }
+
+            apiMessages.push({ role: "user", content: queryText });
+
+            try {
+                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer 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",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: "openai/gpt-oss-20b",
+                        messages: apiMessages,
+                        temperature: 0.7,
+                        max_tokens: 4096
+                    })
+                });
+
+                const data = await response.json();
+                const loaderNode = document.getElementById('tempNeuralLoader');
+                if (loaderNode) loaderNode.remove();
+
+                if (data.choices && data.choices.length > 0) {
+                    let aiReply = data.choices[0].message.content;
+                    appendMessageToDOM('assistant', aiReply);
+                } else if (data.error) {
+                    console.error("Erro da API:", data.error);
+                    const msg = typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error));
+                    appendMessageToDOM('assistant', "⚠️ Erro da API: " + msg);
+                } else {
+                    appendMessageToDOM('assistant', "⚠️ Erro ao receber resposta da API.");
+                }
+            } catch (error) {
+                const loaderNode = document.getElementById('tempNeuralLoader');
+                if (loaderNode) loaderNode.remove();
+                appendMessageToDOM('assistant', "⚠️ Erro de rede ou CORS ao conectar na Groq.");
+                console.error(error);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        window.executeSpeechSynthesis = function(btn) {
+            const box = btn.closest('.message-bubble-wrapper').querySelector('.message-content-box');
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(box.innerText);
+                utterance.lang = 'pt-BR';
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Seu navegador não suporta síntese de fala.");
+            }
+        }
+
+        window.executeClipboardCopy = function(btn) {
+            const box = btn.closest('.message-bubble-wrapper').querySelector('.message-content-box');
+            navigator.clipboard.writeText(box.innerText).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = "✓ Copiado!";
+                setTimeout(() => btn.innerText = originalText, 1500);
+            });
+        }
+    </script>
+</body>
+</html>
